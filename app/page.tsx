@@ -8,6 +8,7 @@ import { useStore } from "@/components/StoreProvider";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import ProductCard from "@/components/ProductCard";
 import SkinGuideSection from "@/components/SkinGuideSection";
+import BeautyWheel from "@/components/BeautyWheel";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/Icons";
 
 const categories = [
@@ -15,36 +16,89 @@ const categories = [
     title: "Nettoyants",
     subtitle: "Un nettoyage quotidien qui respecte la barrière de votre peau.",
     image:
-      "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=1100&q=88",
+      "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1100&q=88",
     href: "/boutique?categorie=Nettoyants",
   },
   {
     title: "Hydratants",
     subtitle: "Des textures confortables pour préserver la souplesse chaque matin.",
     image:
-      "https://images.unsplash.com/photo-1632765854612-9b02b6ec2b15?auto=format&fit=crop&w=1100&q=88",
+      "https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=1100&q=88",
     href: "/boutique?categorie=Hydratants",
   },
   {
     title: "Sérums",
     subtitle: "Des formules ciblées pour accompagner l’éclat naturel du teint.",
     image:
-      "https://images.unsplash.com/photo-1535588706069-af8f2d837332?auto=format&fit=crop&w=1100&q=88",
+      "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=1100&q=88",
     href: "/boutique?categorie=Sérums",
   },
   {
     title: "Protection",
     subtitle: "Une protection solaire transparente pensée pour toutes les carnations.",
     image:
-      "https://images.unsplash.com/photo-1527203561188-dae1bc1a417f?auto=format&fit=crop&w=1100&q=88",
+      "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=1100&q=88",
     href: "/boutique?categorie=Protection",
+  },
+];
+
+const careUniverses = [
+  {
+    title: "✨ Skincare",
+    categories: [
+      { name: "Nettoyants visage", href: "/boutique?categorie=Nettoyants" },
+      { name: "Sérums", href: "/boutique?categorie=Sérums" },
+      { name: "Crèmes hydratantes", href: "/boutique?categorie=Hydratants" },
+      { name: "Crèmes de nuit" },
+      { name: "Masques", href: "/boutique?categorie=Masques" },
+      { name: "Exfoliants" },
+      { name: "Baumes à lèvres" },
+      { name: "Contour des yeux" },
+      { name: "Brumes visage" },
+    ],
+  },
+  {
+    title: "☀️ Protection solaire",
+    categories: [
+      { name: "Crème solaire SPF 30/50", href: "/boutique?categorie=Protection" },
+      { name: "Stick solaire" },
+      { name: "Brume solaire" },
+      { name: "Baume lèvres SPF" },
+    ],
+  },
+  {
+    title: "🛁 Body Care",
+    categories: [
+      { name: "Gel douche" },
+      { name: "Savon" },
+      { name: "Gommage corps" },
+      { name: "Lait corporel" },
+      { name: "Beurre corporel" },
+      { name: "Huile corporelle" },
+      { name: "Déodorant" },
+    ],
+  },
+  {
+    title: "🧴 Hair Care",
+    categories: [
+      { name: "Shampooing" },
+      { name: "Après-shampooing" },
+      { name: "Masque capillaire" },
+      { name: "Leave-in conditioner", href: "/cheveux" },
+      { name: "Crème coiffante" },
+      { name: "Gel coiffant" },
+      { name: "Mousse coiffante" },
+      { name: "Huile pour cheveux", href: "/cheveux" },
+      { name: "Sérum anti-frisottis" },
+      { name: "Spray protecteur de chaleur" },
+    ],
   },
 ];
 
 const heroSlides = [
   {
     image:
-      "https://images.unsplash.com/photo-1632765854612-9b02b6ec2b15?auto=format&fit=crop&w=2000&q=90",
+      "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=2000&q=90",
     title: "Prendre soin de sa peau avec justesse.",
     lead: "Des essentiels pensés pour respecter les peaux sensibles, toutes les carnations et votre rythme quotidien.",
     ctaLabel: "Découvrir la boutique",
@@ -52,7 +106,7 @@ const heroSlides = [
   },
   {
     image:
-      "https://images.unsplash.com/photo-1535588706069-af8f2d837332?auto=format&fit=crop&w=2000&q=90",
+      "https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=2000&q=90",
     title: "Le geste juste, au rythme de votre peau.",
     lead: "Distinguer votre carnation de vos sensations cutanées permet de composer une routine précisément adaptée.",
     ctaLabel: "Explorer les soins visage",
@@ -60,7 +114,7 @@ const heroSlides = [
   },
   {
     image:
-      "https://images.unsplash.com/photo-1527203561188-dae1bc1a417f?auto=format&fit=crop&w=2000&q=90",
+      "https://images.unsplash.com/photo-1632765854612-9b02b6ec2b15?auto=format&fit=crop&w=2000&q=90",
     title: "Des soins capillaires pour chaque texture.",
     lead: "Cheveux ondulés, bouclés, frisés, crépus ou en coiffure protectrice : hydrater et protéger sans alourdir.",
     ctaLabel: "Voir la gamme cheveux",
@@ -68,7 +122,7 @@ const heroSlides = [
   },
   {
     image:
-      "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=2000&q=90",
+      "https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=2000&q=90",
     title: "Votre espace personnel, clair et apaisé.",
     lead: "Enregistrez votre profil peau et cheveux, retrouvez vos favoris et préparez vos commandes en un instant.",
     ctaLabel: "Ouvrir mon compte",
@@ -151,6 +205,7 @@ export default function Home() {
           <div className="hero-gradient" />
 
           <div className="section-container hero-content">
+            <span className="hero-eyebrow">La peau d’abord, toujours</span>
             <h1>{heroSlides[slide].title}</h1>
             <p className="hero-lead">{heroSlides[slide].lead}</p>
             <div className="hero-actions">
@@ -203,6 +258,7 @@ export default function Home() {
           <div className="section-container">
             <div className="section-header-row">
               <div>
+                <span className="section-eyebrow">Le bon geste, au bon moment</span>
                 <h2>Choisissez le soin adapté à votre moment.</h2>
                 <p className="section-lead">
                   Quatre familles essentielles pour construire une routine sereine, du nettoyage matinal à la protection solaire.
@@ -229,6 +285,44 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="care-universes-band" aria-labelledby="care-universes-heading">
+          <div className="section-container">
+            <div className="section-header-row">
+              <div>
+                <span className="section-eyebrow">Une routine, à votre façon</span>
+                <h2 id="care-universes-heading">Explorez les univers de soin GREI.</h2>
+                <p className="section-lead">
+                  Les références disponibles ouvrent leur collection. Les autres catégories sont indiquées « À venir ».
+                </p>
+              </div>
+            </div>
+            <div className="care-universes-grid">
+              {careUniverses.map((universe) => (
+                <article className="care-universe-card" key={universe.title}>
+                  <h3>{universe.title}</h3>
+                  <ul>
+                    {universe.categories.map((category) => (
+                      <li key={category.name}>
+                        {category.href ? (
+                          <Link href={category.href} className="care-category-link">
+                            {category.name}
+                            <ChevronRightIcon size={16} />
+                          </Link>
+                        ) : (
+                          <span className="care-category-upcoming">
+                            {category.name}
+                            <small>À venir</small>
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className="spectrum-band">
           <div className="section-container spectrum-split">
             <div className="spectrum-copy">
@@ -249,8 +343,8 @@ export default function Home() {
             <div className="spectrum-photos">
               <div className="spectrum-photo-tall">
                 <img
-                  src="https://images.unsplash.com/photo-1632765854612-9b02b6ec2b15?auto=format&fit=crop&w=900&q=88"
-                  alt="Portrait d’une femme aux cheveux afro"
+                  src="https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=900&q=88"
+                  alt="Soin du visage appliqué en douceur"
                   loading="lazy"
                 />
               </div>
@@ -310,6 +404,7 @@ export default function Home() {
           <div className="section-container">
             <div className="shop-header-row">
               <div>
+                <span className="section-eyebrow">Les favoris de votre routine</span>
                 <h2>
                   {activeCategory === "Tout"
                     ? "Des essentiels pensés pour votre quotidien."
@@ -362,6 +457,8 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <BeautyWheel />
 
         <section className="story-banner-band">
           <img

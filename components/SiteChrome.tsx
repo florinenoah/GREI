@@ -7,13 +7,13 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { formatPrice, products } from "@/lib/catalog";
 import { useStore } from "@/components/StoreProvider";
 import Packshot from "@/components/Packshot";
+import BrandLogo from "@/components/BrandLogo";
 import {
   BagIcon,
   CheckIcon,
   ChevronRightIcon,
   CloseIcon,
   HeartIcon,
-  HomeIcon,
   LogOutIcon,
   MessageIcon,
   MinusIcon,
@@ -70,7 +70,7 @@ export function SiteHeader() {
         </button>
 
         <Link className="brand-wordmark" href="/" aria-label="GREI, revenir à l’accueil">
-          grei
+          <BrandLogo className="site-brand-logo" />
         </Link>
 
         <nav className={menuOpen ? "site-nav open" : "site-nav"} aria-label="Navigation principale">
@@ -93,7 +93,6 @@ export function SiteHeader() {
                       : "nav-link"
                 }
               >
-                {isHome && <HomeIcon size={17} />}
                 <span>{item.label}</span>
               </Link>
             );
@@ -162,8 +161,8 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="site-footer-top">
         <div className="site-footer-brand">
-          <Link className="brand-wordmark footer-wordmark" href="/">
-            grei
+          <Link className="brand-wordmark footer-wordmark" href="/" aria-label="GREI, revenir à l’accueil">
+            <BrandLogo className="footer-brand-logo" />
           </Link>
           <p>
             Des soins formulés pour respecter la diversité des carnations, des peaux sensibles et des textures capillaires.

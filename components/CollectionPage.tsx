@@ -32,7 +32,7 @@ const content: Record<
   cheveux: {
     title: "Chaque texture capillaire trouve sa place.",
     intro:
-      "Cheveux ondulés, bouclés, frisés, crépus ou lisses, portés au naturel ou en coiffure protectrice : explorez des soins dédiés au confort et à l’hydratation.",
+      "Des boucles 3A aux textures serrées 4C, portées au naturel ou en coiffure protectrice : explorez des soins dédiés au confort et à l’hydratation.",
     filter: (category) => category === "Cheveux",
     image:
       "https://images.unsplash.com/photo-1632765854612-9b02b6ec2b15?auto=format&fit=crop&w=1800&q=88",
@@ -41,28 +41,46 @@ const content: Record<
 
 const hairTextures = [
   {
-    title: "Cheveux lisses et étirés",
-    image:
-      "https://images.unsplash.com/photo-1645736279976-59f8fd22720c?auto=format&fit=crop&w=900&q=88",
-    alt: "Portrait d’une femme aux cheveux longs et lisses",
-  },
-  {
-    title: "Boucles définies et twist-out",
+    type: "3A",
+    title: "Boucles larges et souples",
     image:
       "https://images.unsplash.com/photo-1535588706069-af8f2d837332?auto=format&fit=crop&w=900&q=88",
-    alt: "Portrait d’une femme aux cheveux bouclés",
+    alt: "Illustration de boucles larges de type 3A",
   },
   {
-    title: "Frisures denses et volume afro",
+    type: "3B",
+    title: "Boucles rebondies et resserrées",
+    image:
+      "https://images.unsplash.com/photo-1645736279976-59f8fd22720c?auto=format&fit=crop&w=900&q=88",
+    alt: "Illustration de boucles rebondies de type 3B",
+  },
+  {
+    type: "3C",
+    title: "Boucles serrées en tire-bouchon",
     image:
       "https://images.unsplash.com/photo-1632765854612-9b02b6ec2b15?auto=format&fit=crop&w=900&q=88",
-    alt: "Portrait d’une femme aux cheveux afro",
+    alt: "Illustration de boucles serrées de type 3C",
   },
   {
-    title: "Tresses et coiffures protectrices",
+    type: "4A",
+    title: "Boucles très serrées en S",
+    image:
+      "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=900&q=88",
+    alt: "Illustration de boucles très serrées de type 4A",
+  },
+  {
+    type: "4B",
+    title: "Zigzags denses et définis",
     image:
       "https://images.unsplash.com/photo-1527203561188-dae1bc1a417f?auto=format&fit=crop&w=900&q=88",
-    alt: "Portrait d’une femme portant des tresses",
+    alt: "Illustration de texture en zigzag de type 4B",
+  },
+  {
+    type: "4C",
+    title: "Texture très serrée et délicate",
+    image:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=88",
+    alt: "Illustration de texture très serrée de type 4C",
   },
 ];
 
@@ -113,6 +131,7 @@ function CollectionBody({ section }: { section: "boutique" | "soins" | "cheveux"
         }}
       >
         <div className="section-container collection-hero-copy">
+          <span className="hero-eyebrow">Le rituel GREI, tout en douceur</span>
           <h1>{page.title}</h1>
           <p>{page.intro}</p>
         </div>
@@ -125,7 +144,7 @@ function CollectionBody({ section }: { section: "boutique" | "soins" | "cheveux"
               <div>
                 <h2>Chaque texture mérite un geste respectueux.</h2>
                 <p className="section-lead">
-                  Des cheveux naturels aux coiffures protectrices, nos soins accompagnent vos habitudes quotidiennes sans alourdir la fibre.
+                  Des boucles 3A aux textures serrées 4C, découvrez des repères pour mieux comprendre vos cheveux et choisir des soins adaptés.
                 </p>
               </div>
             </div>
@@ -135,7 +154,10 @@ function CollectionBody({ section }: { section: "boutique" | "soins" | "cheveux"
                   <div className="texture-image-wrap">
                     <img src={texture.image} alt={texture.alt} loading="lazy" decoding="async" />
                   </div>
-                  <figcaption>{texture.title}</figcaption>
+                  <figcaption>
+                    <strong>{texture.type}</strong>
+                    <span>{texture.title}</span>
+                  </figcaption>
                 </figure>
               ))}
             </div>

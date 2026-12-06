@@ -60,16 +60,6 @@ export const products: Product[] = [
     suitableFor: ["Normale", "Sèche", "Grasse", "Mixte", "Sensible"]
   },
   {
-    id: 5, slug: "huile-apaisante", name: "Huile apaisante", detail: "Confort des longueurs, 50 ml", price: 15000, category: "Cheveux",
-    image: "https://images.unsplash.com/photo-1671493235081-5842463637cd?auto=format&fit=crop&w=1100&q=88",
-    audience: "Pour cheveux bouclés, frisés, crépus, ondulés ou lisses qui recherchent un soin de finition. La quantité s’adapte à la finesse et à la porosité des cheveux.",
-    ingredients: inciPending,
-    benefits: benefitsPending,
-    howTo: "Chauffez 1 à 3 gouttes entre les paumes et appliquez sur les longueurs ou pointes. Pour le cuir chevelu, demandez conseil si vous êtes sujette aux irritations.",
-    skinNotes: "Ne remplace pas un traitement du cuir chevelu. Testez d’abord sur une petite zone et évitez les yeux.",
-    suitableFor: ["Ondulés", "Bouclés", "Frisés", "Crépus", "Lisses"]
-  },
-  {
     id: 6, slug: "masque-minute", name: "Masque minute", detail: "Confort instantané, 75 ml", price: 12500, category: "Masques",
     image: "https://images.unsplash.com/photo-1612817288484-6f916006741a?auto=format&fit=crop&w=1100&q=88",
     audience: "Pour les peaux qui recherchent un moment de confort. Si votre peau est très sensible ou réactive, faites un test localisé avant la première application.",
@@ -78,6 +68,16 @@ export const products: Product[] = [
     howTo: "Appliquez une couche fine sur peau propre, laissez poser selon les indications du contenant puis rincez doucement. N’appliquez pas sur une peau lésée.",
     skinNotes: "En cas de réaction, rincez et cessez l’utilisation. Demandez un avis médical si l’irritation persiste.",
     suitableFor: ["Normale", "Sèche", "Sensible"]
+  },
+  {
+    id: 5, slug: "huile-apaisante", name: "Huile apaisante", detail: "Confort des longueurs, 50 ml", price: 15000, category: "Cheveux",
+    image: "https://images.unsplash.com/photo-1671493235081-5842463637cd?auto=format&fit=crop&w=1100&q=88",
+    audience: "Pour cheveux bouclés, frisés, crépus, ondulés ou lisses qui recherchent un soin de finition. La quantité s’adapte à la finesse et à la porosité des cheveux.",
+    ingredients: inciPending,
+    benefits: benefitsPending,
+    howTo: "Chauffez 1 à 3 gouttes entre les paumes et appliquez sur les longueurs ou pointes. Pour le cuir chevelu, demandez conseil si vous êtes sujette aux irritations.",
+    skinNotes: "Ne remplace pas un traitement du cuir chevelu. Testez d’abord sur une petite zone et évitez les yeux.",
+    suitableFor: ["Ondulés", "Bouclés", "Frisés", "Crépus", "Lisses"]
   },
   {
     id: 7, slug: "lait-capillaire", name: "Lait capillaire souple", detail: "Hydratation des boucles, 250 ml", price: 13500, category: "Cheveux",
