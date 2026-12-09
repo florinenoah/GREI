@@ -6,7 +6,8 @@ import { formatPrice, products } from "@/lib/catalog";
 import { useStore } from "@/components/StoreProvider";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import ProductCard from "@/components/ProductCard";
-import { skinTones, skinTypes } from "@/components/SkinGuideSection";
+import { skinTypes } from "@/components/SkinGuideSection";
+import RoutineTracker from "@/components/RoutineTracker";
 import {
   BagIcon,
   CheckIcon,
@@ -20,7 +21,7 @@ import {
   UserIcon,
 } from "@/components/Icons";
 
-type AccountTab = "overview" | "profile" | "routine" | "wishlist" | "orders" | "settings";
+type AccountTab = "overview" | "tracking" | "profile" | "routine" | "wishlist" | "orders" | "settings";
 
 const hairOptions = ["Ondulés", "Bouclés", "Frisés", "Crépus", "Lisses"];
 const cameroonCities = ["Yaoundé", "Douala", "Bafoussam", "Kribi", "Garoua", "Limbé", "Autre ville"];
@@ -28,6 +29,7 @@ const cameroonCities = ["Yaoundé", "Douala", "Bafoussam", "Kribi", "Garoua", "L
 export default function AccountPage() {
   const {
     hydrated,
+    authError,
     account,
     activeAccount,
     signInOrRegister,
@@ -55,7 +57,6 @@ export default function AccountPage() {
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("Yaoundé");
   const [address, setAddress] = useState("");
-  const [complexion, setComplexion] = useState("");
   const [skinType, setSkinType] = useState("");
   const [hairTexture, setHairTexture] = useState("");
   const [notes, setNotes] = useState("");
@@ -70,7 +71,6 @@ export default function AccountPage() {
       setPhone(activeAccount.phone);
       setCity(activeAccount.city || "Yaoundé");
       setAddress(activeAccount.address);
-      setComplexion(activeAccount.complexion);
       setSkinType(activeAccount.skinType);
       setHairTexture(activeAccount.hairTexture);
       setNotes(activeAccount.notes);
@@ -79,12 +79,13 @@ export default function AccountPage() {
 
   const recommendedProducts = useMemo(() => {
     if (!activeAccount) return products.slice(0, 4);
+    if (!activeAccount.skinType && !activeAccount.hairTexture) return [];
     const matches = products.filter((p) => {
       const skinMatch = activeAccount.skinType && p.suitableFor.includes(activeAccount.skinType);
       const hairMatch = activeAccount.hairTexture && p.suitableFor.includes(activeAccount.hairTexture);
       return skinMatch || hairMatch;
     });
-    return (matches.length > 0 ? matches : products).slice(0, 4);
+    return matches.slice(0, 4);
   }, [activeAccount]);
 
   function handleRegister(event: FormEvent<HTMLFormElement>) {
@@ -96,7 +97,6 @@ export default function AccountPage() {
       email: String(form.get("email") || ""),
       phone: String(form.get("phone") || ""),
       city: String(form.get("city") || "Yaoundé"),
-      complexion: String(form.get("complexion") || ""),
       skinType: String(form.get("skinType") || ""),
     });
     setAuthMessage("");
@@ -104,8 +104,7 @@ export default function AccountPage() {
 
   function handleLogin(event: FormEvent) {
     event.preventDefault();
-    const ok = signInExisting(loginEmail);
-    if (!ok) {
+    if (!signInExisting(loginEmail)) {
       setAuthMessage("Aucun profil enregistré avec cette adresse sur cet appareil. Créez votre espace ci-contre.");
     } else {
       setAuthMessage("");
@@ -122,13 +121,12 @@ export default function AccountPage() {
       city: city.trim(),
       address: address.trim(),
     });
-    setSavedNotice("Vos coordonnées ont été enregistrées.");
+    setSavedNotice("Vos coordonnées ont été enregistrées sur cet appareil.");
     window.setTimeout(() => setSavedNotice(""), 4000);
   }
 
   function handleRoutineSave(openAssistantAfter = false) {
     updateAccount({
-      complexion,
       skinType,
       hairTexture,
       notes: notes.trim(),
@@ -138,7 +136,6 @@ export default function AccountPage() {
 
     if (openAssistantAfter) {
       const parts = [
-        complexion ? `carnation ${complexion.toLocaleLowerCase("fr-FR")}` : "",
         skinType ? `peau ${skinType.toLocaleLowerCase("fr-FR")}` : "",
         hairTexture ? `cheveux ${hairTexture.toLocaleLowerCase("fr-FR")}` : "",
         notes.trim() ? `précision : ${notes.trim()}` : "",
@@ -150,6 +147,11 @@ export default function AccountPage() {
     }
   }
 
+  function handleSignOut() {
+    signOut();
+    setAuthMessage("");
+  }
+
   const profileCompleteness = useMemo(() => {
     if (!activeAccount) return 0;
     const fields = [
@@ -157,7 +159,6 @@ export default function AccountPage() {
       activeAccount.email,
       activeAccount.phone,
       activeAccount.city,
-      activeAccount.complexion,
       activeAccount.skinType,
       activeAccount.hairTexture,
     ];
@@ -230,7 +231,7 @@ export default function AccountPage() {
                       <div className="form-grid-two">
                         <label>
                           <span>Adresse email</span>
-                          <input name="email" type="email" required autoComplete="email" placeholder="vous@exemple.com" />
+                          <input name="email" type="email" required autoComplete="email" defaultValue={loginEmail} placeholder="vous@exemple.com" />
                         </label>
                         <label>
                           <span>Téléphone WhatsApp</span>
@@ -262,21 +263,10 @@ export default function AccountPage() {
                         </label>
                       </div>
 
-                      <label>
-                        <span>Carnation (optionnel)</span>
-                        <select name="complexion" defaultValue="">
-                          <option value="">À préciser plus tard</option>
-                          {skinTones.map((tone) => (
-                            <option key={tone.name} value={tone.name}>
-                              {tone.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-
                       <button type="submit" className="btn-primary">
-                        Ouvrir mon espace personnel
+                        Créer mon espace sur cet appareil
                       </button>
+                      {authMessage && <p className="form-error" role="status">{authMessage}</p>}
                     </form>
                   ) : (
                     <form className="account-full-form" onSubmit={handleLogin}>
@@ -286,30 +276,34 @@ export default function AccountPage() {
                           type="email"
                           required
                           value={loginEmail}
-                          onChange={(e) => setLoginEmail(e.target.value)}
+                          onChange={(e) => {
+                            setLoginEmail(e.target.value);
+                            setAuthMessage("");
+                          }}
                           placeholder={account?.email || "vous@exemple.com"}
                         />
                       </label>
-
-                      {account && !account.signedIn && (
-                        <div className="quick-resume-box">
+                      {authMessage && (
+                        <div className="form-error" role="alert">
+                          <p>{authMessage}</p>
                           <p>
-                            Profil mémorisé sur cet appareil : <strong>{account.firstName}</strong> ({account.email})
+                            Les profils GREI sont conservés dans le navigateur utilisé pour les créer. L’adresse email seule ne peut pas récupérer un profil absent.
                           </p>
                           <button
                             type="button"
-                            className="btn-outline"
-                            onClick={() => signInExisting(account.email)}
+                            className="text-action-btn"
+                            onClick={() => {
+                              setAuthMode("register");
+                              setAuthMessage("");
+                            }}
                           >
-                            Reprendre la session de {account.firstName}
+                            Créer un profil avec cette adresse
                           </button>
                         </div>
                       )}
 
-                      {authMessage && <p className="form-error">{authMessage}</p>}
-
                       <button type="submit" className="btn-primary">
-                        Me connecter à mon espace
+                        Reprendre mon espace
                       </button>
                     </form>
                   )}
@@ -322,7 +316,7 @@ export default function AccountPage() {
                       <DropletIcon size={20} />
                       <div>
                         <strong>Enregistrer votre profil peau et cheveux</strong>
-                        <p>Conservez votre carnation, vos sensibilités et votre texture capillaire pour recevoir des suggestions ciblées.</p>
+                        <p>Enregistrez votre type de peau, vos sensibilités et votre texture capillaire pour recevoir des suggestions ciblées.</p>
                       </div>
                     </li>
                     <li>
@@ -343,7 +337,7 @@ export default function AccountPage() {
                       <ShieldIcon size={20} />
                       <div>
                         <strong>Confidentialité respectée</strong>
-                        <p>Vos données restent enregistrées localement sur votre navigateur, sans collecte bancaire.</p>
+                        <p>Votre profil, vos favoris, vos commandes et votre routine restent enregistrés dans ce navigateur après déconnexion. Reconnectez-vous ici pour les retrouver. Aucune donnée bancaire n’est demandée.</p>
                       </div>
                     </li>
                   </ul>
@@ -365,7 +359,7 @@ export default function AccountPage() {
                   <Link href="/boutique" className="btn-outline">
                     Parcourir la boutique
                   </Link>
-                  <button type="button" className="btn-outline" onClick={signOut}>
+                  <button type="button" className="btn-outline" onClick={() => void handleSignOut()}>
                     <LogOutIcon size={18} />
                     <span>Se déconnecter</span>
                   </button>
@@ -385,6 +379,16 @@ export default function AccountPage() {
                   >
                     <UserIcon size={18} />
                     <span>Vue d’ensemble</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === "tracking"}
+                    className={activeTab === "tracking" ? "account-tab active" : "account-tab"}
+                    onClick={() => setActiveTab("tracking")}
+                  >
+                    <DropletIcon size={18} />
+                    <span>Ma routine</span>
                   </button>
                   <button
                     type="button"
@@ -442,6 +446,9 @@ export default function AccountPage() {
 
             <section className="account-content-band">
               <div className="section-container">
+                {(authError || authMessage) && (
+                  <p className="form-error" role="alert">{authMessage || authError}</p>
+                )}
                 {savedNotice && (
                   <div className="account-toast" role="status">
                     <CheckIcon size={18} />
@@ -457,10 +464,6 @@ export default function AccountPage() {
                         <strong>{profileCompleteness}%</strong>
                       </div>
                       <div className="account-stat-item">
-                        <span>Carnation</span>
-                        <strong>{activeAccount.complexion || "À définir"}</strong>
-                      </div>
-                      <div className="account-stat-item">
                         <span>Type de peau</span>
                         <strong>{activeAccount.skinType || "À définir"}</strong>
                       </div>
@@ -473,11 +476,11 @@ export default function AccountPage() {
                     <div className="account-section-block">
                       <div className="section-header-row">
                         <div>
-                          <h2>Soins suggérés pour votre profil</h2>
+                          <h2>Votre routine adaptée pour une prochaine commande</h2>
                           <p className="section-lead">
                             {activeAccount.skinType || activeAccount.hairTexture
-                              ? "Sélection établie à partir de vos repères de peau et de cheveux."
-                              : "Complétez votre profil peau et cheveux pour affiner ces suggestions."}
+                              ? "Des soins correspondant aux informations de votre profil, à retrouver ici avant votre prochaine commande."
+                              : "Renseignez votre type de peau ou votre texture de cheveux pour préparer une sélection adaptée avant de commander."}
                           </p>
                         </div>
                         <button
@@ -489,14 +492,26 @@ export default function AccountPage() {
                         </button>
                       </div>
 
-                      <div className="catalog-grid">
-                        {recommendedProducts.map((product) => (
-                          <ProductCard key={product.id} product={product} />
-                        ))}
-                      </div>
+                      {recommendedProducts.length > 0 ? (
+                        <div className="catalog-grid">
+                          {recommendedProducts.map((product) => (
+                            <ProductCard key={product.id} product={product} />
+                          ))}
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          onClick={() => setActiveTab("routine")}
+                        >
+                          Compléter mon profil peau
+                        </button>
+                      )}
                     </div>
                   </div>
                 )}
+
+                {activeTab === "tracking" && <RoutineTracker key={activeAccount.email} />}
 
                 {activeTab === "profile" && (
                   <div className="account-panel-narrow">
@@ -578,25 +593,8 @@ export default function AccountPage() {
                   <div className="account-routine-editor">
                     <h2>Votre profil peau et cheveux</h2>
                     <p className="section-lead">
-                      La carnation et le type de peau restent deux repères distincts pour des conseils justes et respectueux.
+                      Indiquez votre type de peau et vos besoins pour retrouver une sélection adaptée avant votre prochaine commande.
                     </p>
-
-                    <div className="routine-group">
-                      <h3>Votre carnation</h3>
-                      <div className="tone-selector-grid">
-                        {skinTones.map((tone) => (
-                          <button
-                            type="button"
-                            key={tone.name}
-                            className={complexion === tone.name ? "tone-select-btn active" : "tone-select-btn"}
-                            onClick={() => setComplexion(tone.name)}
-                          >
-                            <span className="tone-swatch" style={{ backgroundColor: tone.tone }} aria-hidden="true" />
-                            <span>{tone.name}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
 
                     <div className="routine-group">
                       <h3>Votre type de peau</h3>
@@ -751,16 +749,16 @@ export default function AccountPage() {
                   <div className="account-panel-narrow">
                     <h2>Paramètres du compte</h2>
                     <p className="section-lead">
-                      Gérez votre session locale et les données enregistrées sur votre navigateur.
+                      Gérez votre profil enregistré localement sur cet appareil.
                     </p>
 
                     <div className="settings-list">
                       <div className="setting-row">
                         <div>
                           <strong>Session active</strong>
-                          <p>Déconnectez-vous tout en conservant votre profil mémorisé sur cet appareil.</p>
+                          <p>Fermez votre session locale sans supprimer les informations enregistrées sur cet appareil.</p>
                         </div>
-                        <button type="button" className="btn-outline" onClick={signOut}>
+                        <button type="button" className="btn-outline" onClick={() => void handleSignOut()}>
                           <LogOutIcon size={18} />
                           <span>Se déconnecter</span>
                         </button>
@@ -780,8 +778,8 @@ export default function AccountPage() {
 
                       <div className="setting-row">
                         <div>
-                          <strong>Supprimer mes données locales</strong>
-                          <p>Efface définitivement votre profil, vos préférences et votre historique de commandes de cet appareil.</p>
+                          <strong>Supprimer mon profil local</strong>
+                          <p>Efface votre profil et votre historique enregistrés sur cet appareil.</p>
                         </div>
                         {!confirmDelete ? (
                           <button

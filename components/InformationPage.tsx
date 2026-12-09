@@ -16,21 +16,21 @@ const journalArticles = [
   },
   {
     id: "note-ecoute",
-    category: "Peau et carnation",
-    title: "Distinguer la couleur de votre peau de ses besoins réels.",
+    category: "Types de peau",
+    title: "Reconnaître les besoins d’une peau sèche, grasse ou mixte.",
     image:
       "https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=1200&q=88",
     alt: "Soin du visage respectueux de la peau",
-    body: "Une peau très foncée peut souffrir de tiraillements et de déshydratation, tout comme une peau très claire peut produire un excès de sébum. Chez GREI, la carnation nous aide à parler de votre teint avec justesse, tandis que vos sensations guident le choix de vos soins.",
+    body: "Une peau sèche tiraille souvent après le nettoyage, tandis qu’une peau grasse présente davantage de brillance. Une peau mixte peut réunir ces sensations sur différentes zones du visage. Observez son comportement au fil de la journée et privilégiez des gestes doux.",
   },
   {
     id: "note-soleil",
     category: "Protection quotidienne",
-    title: "Pourquoi la protection solaire concerne toutes les carnations.",
+    title: "Pourquoi la protection solaire fait partie des gestes quotidiens.",
     image:
       "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=1200&q=88",
     alt: "Protection solaire quotidienne GREI",
-    body: "Si la mélanine offre une défense partielle, elle ne protège pas intégralement contre les marques persistantes après imperfections ni contre le vieillissement cutané lié aux rayons ultraviolets. Une texture confortable et transparente facilite ce geste chaque matin.",
+    body: "Une protection solaire adaptée contribue à protéger la peau des rayons ultraviolets. Choisissez une texture confortable et renouvelez son application selon les indications du produit, notamment après la baignade ou une forte transpiration.",
   },
   {
     id: "note-cheveux",
@@ -50,9 +50,9 @@ const faqItems = [
       "Observez vos sensations deux heures après avoir nettoyé votre visage sans appliquer de crème : si votre peau tiraille, elle manque souvent de lipides ou d’eau ; si elle brille sur le front et le nez mais reste confortable sur les joues, elle est probablement mixte. Vous pouvez également enregistrer votre profil dans votre espace compte ou interroger notre assistant.",
   },
   {
-    question: "Pourquoi GREI distingue-t-elle la carnation du type de peau ?",
+    question: "Comment identifier mon type de peau ?",
     answer:
-      "Parce que la couleur de peau ne détermine ni la sensibilité, ni la production de sébum, ni la déshydratation. Dissocier ces deux repères permet d’éviter les généralisations et de sélectionner des textures adaptées à ce que vous ressentez au quotidien.",
+      "Observez votre peau après le nettoyage et au cours de la journée : tiraillements, brillance, confort ou réactions. Ces sensations donnent des repères sur votre type de peau. La sensibilité peut accompagner plusieurs types.",
   },
   {
     question: "Comment se déroule la commande et le paiement ?",
@@ -78,19 +78,20 @@ const pages = {
       "Des notes éditoriales rédigées avec clarté pour accompagner vos gestes quotidiens, sans promesses excessives ni jargon inutile.",
     bgClass: "info-hero-sage",
     points: [
-      "Identifier les sensations de sa peau sans la réduire à sa carnation.",
+      "Identifier les sensations et les besoins de sa peau.",
+      "Reconnaître les signes d’une peau sèche, grasse, mixte ou sensible.",
       "Introduire un nouveau soin progressivement pour préserver l’équilibre cutané.",
-      "Protéger chaque teint face aux marques post-imperfections.",
+      "Faire de la protection solaire un geste quotidien.",
       "Adapter les soins capillaires à la texture et aux habitudes de coiffage.",
     ],
   },
   histoire: {
     title: "Une maison de soin attentive à chaque nuance.",
     intro:
-      "Née à Yaoundé, GREI conçoit un espace de soin pensé pour la diversité des carnations, des peaux sensibles et des textures capillaires du quotidien.",
+      "Née à Yaoundé, GREI conçoit un espace de soin attentif aux différents types de peau et aux textures capillaires du quotidien.",
     bgClass: "info-hero-blush",
     points: [
-      "Une approche qui distingue toujours la carnation des besoins physiologiques de la peau.",
+      "Une approche guidée par les sensations et les besoins réels de la peau.",
       "Des formules pensées pour offrir du confort sans irriter ni décaper.",
       "Un accompagnement humain et direct avec notre équipe basée au Cameroun.",
       "Des soins capillaires respectueux des cheveux naturels, étirés ou tressés.",
@@ -118,6 +119,30 @@ const pages = {
       "En cas de réaction cutanée persistante, cessez l’application et consultez un professionnel de santé.",
       "Les commandes sont finalisées directement avec l’équipe GREI via WhatsApp.",
       "Votre profil peau et cheveux peut être enregistré dans votre espace compte.",
+    ],
+  },
+  dermatologie: {
+    title: "L’accompagnement dermatologique se prépare avec soin.",
+    intro:
+      "GREI partage des repères éducatifs généraux sur les routines. Les consultations individuelles ne sont pas encore proposées.",
+    bgClass: "info-hero-sage",
+    points: [
+      "Les conseils du site ne constituent pas un diagnostic ni un traitement.",
+      "Aucune professionnelle partenaire ni modalité de rendez-vous n’est confirmée à ce jour.",
+      "Aucun créneau ou contact de consultation n’est donc ouvert.",
+      "Pour un symptôme persistant, douloureux ou préoccupant, adressez-vous directement à un professionnel de santé qualifié.",
+    ],
+  },
+  premium: {
+    title: "Grei Premium — un accompagnement à l’étude.",
+    intro:
+      "Nous étudions un suivi de routine plus personnalisé. Aucune formule payante n’est disponible pour le moment.",
+    bgClass: "info-hero-blush",
+    points: [
+      "Une revue de routine et des repères matin et soir sont envisagés.",
+      "Un suivi à J+7 et J+30, des rappels et un calendrier restent à définir.",
+      "Une éventuelle offre avec consultation dépendra de la confirmation d’une professionnelle partenaire.",
+      "Le tarif de démonstration évoqué dans le prototype n’est pas validé et n’est pas proposé à l’achat.",
     ],
   },
 } as const;
@@ -155,6 +180,51 @@ export default function InformationPage({ slug }: { slug: keyof typeof pages }) 
                   </article>
                 ))}
               </div>
+            </div>
+          </section>
+        )}
+
+        {slug === "journal" && (
+          <section className="journal-connection-band" aria-label="Accompagnement professionnel">
+            <div className="section-container journal-connection-grid">
+              <article className="journal-connection-card">
+                <span className="section-eyebrow">Conseil professionnel</span>
+                <h2>Besoin d’un avis dermatologique ?</h2>
+                <p>
+                  Les conseils GREI sont éducatifs. Une consultation individuelle ne sera proposée qu’après confirmation d’une professionnelle partenaire et de ses modalités.
+                </p>
+                <Link className="btn-outline" href="/dermatologie">Voir les informations</Link>
+              </article>
+            </div>
+          </section>
+        )}
+
+        {slug === "dermatologie" && (
+          <section className="service-status-band">
+            <div className="section-container service-status-card">
+              <span className="service-status-label">Consultations non disponibles</span>
+              <h2>Aucun rendez-vous ne peut être demandé pour le moment.</h2>
+              <p>
+                La professionnelle partenaire et les modalités de consultation ne sont pas encore confirmées. N’envoyez pas de photographie ni de donnée de santé par le formulaire de contact GREI.
+              </p>
+              <button type="button" className="btn-outline" disabled>
+                Demande de rendez-vous bientôt disponible
+              </button>
+            </div>
+          </section>
+        )}
+
+        {slug === "premium" && (
+          <section className="service-status-band">
+            <div className="section-container service-status-card">
+              <span className="service-status-label">À l’étude — sans souscription</span>
+              <h2>Une routine accompagnée, quand le service sera prêt.</h2>
+              <p>
+                Le suivi matin et soir, les points à J+7 et J+30 et les rappels sont en réflexion. Les fonctionnalités de suivi disponibles dans l’espace compte restent gratuites et locales à votre appareil.
+              </p>
+              <button type="button" className="btn-outline" disabled>
+                Abonnement non disponible
+              </button>
             </div>
           </section>
         )}

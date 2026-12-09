@@ -26,7 +26,6 @@ export type UserAccount = {
   phone: string;
   city: string;
   address: string;
-  complexion: string;
   skinType: string;
   hairTexture: string;
   notes: string;
@@ -41,15 +40,17 @@ export type ChatMessage = {
 
 type StoreContextValue = {
   hydrated: boolean;
+  authError: string;
   account: UserAccount | null;
   activeAccount: UserAccount | null;
+  entryLoaderOpen: boolean;
+  setEntryLoaderOpen: (open: boolean) => void;
   signInOrRegister: (data: {
     firstName: string;
     lastName?: string;
     email: string;
     phone?: string;
     city?: string;
-    complexion?: string;
     skinType?: string;
     hairTexture?: string;
   }) => void;
@@ -92,22 +93,39 @@ const StoreContext = createContext<StoreContextValue | null>(null);
 const INITIAL_CHAT: ChatMessage[] = [
   {
     from: "grei",
-    text: "Bonjour, je suis l’assistante GREI. Commençons par votre carnation (très claire à très foncée), puis votre type de peau : normale, sèche, grasse, mixte ou sensible. Ces deux repères sont distincts et m’aident à vous orienter avec justesse.",
+    text: "Bonjour, je suis l’assistante GREI. Comment se comporte votre peau au quotidien : est-elle sèche, grasse, mixte, normale ou sensible ?",
   },
 ];
 
-const ACCOUNT_KEY = "grei-account-v2";
-const LEGACY_ACCOUNT_KEY = "grei-account";
 const CART_KEY = "grei-cart-v1";
-const WISH_KEY = "grei-wishlist-v1";
-const ORDERS_KEY = "grei-orders-v1";
+const ACCOUNT_KEY = "grei-account-v2";
+const ACCOUNTS_KEY = "grei-accounts-v1";
+const LEGACY_ACCOUNT_KEY = "grei-account";
+const WISH_KEY = "grei-wishlist-v2";
+const ORDERS_KEY = "grei-orders-v2";
+
+function upsertLocalAccount(accounts: UserAccount[], profile: UserAccount) {
+  const email = profile.email.trim().toLowerCase();
+  const existingIndex = accounts.findIndex(
+    (item) => item.email.trim().toLowerCase() === email
+  );
+  if (existingIndex < 0) return [...accounts, profile];
+  return accounts.map((item, index) => (index === existingIndex ? profile : item));
+}
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
+  const [authError, setAuthError] = useState("");
   const [account, setAccount] = useState<UserAccount | null>(null);
+  const [accounts, setAccounts] = useState<UserAccount[]>([]);
+  const [entryLoaderOpen, setEntryLoaderOpen] = useState(false);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [wishlist, setWishlist] = useState<number[]>([]);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [loadedDataScope, setLoadedDataScope] = useState("");
+  const accountDataScope = account?.email.trim().toLowerCase() || "guest";
+  const wishlistStorageKey = `${WISH_KEY}:${accountDataScope}`;
+  const ordersStorageKey = `${ORDERS_KEY}:${accountDataScope}`;
 
   const [cartOpen, setCartOpen] = useState(false);
   const [wishOpen, setWishOpen] = useState(false);
@@ -119,9 +137,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
+      const savedAccounts = window.localStorage.getItem(ACCOUNTS_KEY);
+      if (savedAccounts) {
+        const parsedAccounts = JSON.parse(savedAccounts) as UserAccount[];
+        const validAccounts = parsedAccounts.filter(
+          (profile) => typeof profile.email === "string" && profile.email.trim().length > 0
+        );
+        setAccounts(validAccounts);
+      }
+
       const savedAccount = window.localStorage.getItem(ACCOUNT_KEY);
       if (savedAccount) {
-        setAccount(JSON.parse(savedAccount) as UserAccount);
+        const parsedAccount = JSON.parse(savedAccount) as UserAccount & { complexion?: string };
+        delete parsedAccount.complexion;
+        setAccount(parsedAccount);
+        setAccounts((current) => upsertLocalAccount(current, parsedAccount));
       } else {
         const legacy = window.localStorage.getItem(LEGACY_ACCOUNT_KEY);
         if (legacy) {
@@ -134,7 +164,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               phone: "",
               city: "Yaoundé",
               address: "",
-              complexion: "",
               skinType: "",
               hairTexture: "",
               notes: "",
@@ -142,6 +171,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               createdAt: new Date().toISOString(),
             };
             setAccount(migrated);
+            setAccounts((current) => upsertLocalAccount(current, migrated));
             window.localStorage.setItem(ACCOUNT_KEY, JSON.stringify(migrated));
           }
           window.localStorage.removeItem(LEGACY_ACCOUNT_KEY);
@@ -159,23 +189,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           .filter((item): item is CartLine => item !== null);
         setCart(rebuilt);
       }
-
-      const savedWish = window.localStorage.getItem(WISH_KEY);
-      if (savedWish) {
-        const ids = JSON.parse(savedWish) as number[];
-        setWishlist(ids.filter((id) => products.some((p) => p.id === id)));
-      }
-
-      const savedOrders = window.localStorage.getItem(ORDERS_KEY);
-      if (savedOrders) {
-        setOrders(JSON.parse(savedOrders) as OrderRecord[]);
-      }
     } catch {
-      // Ignore malformed storage entries
+      setAuthError("Les données enregistrées localement n’ont pas pu être lues.");
     } finally {
       setHydrated(true);
     }
   }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      const savedWish = window.localStorage.getItem(wishlistStorageKey);
+      const ids = savedWish ? (JSON.parse(savedWish) as number[]) : [];
+      const savedOrders = window.localStorage.getItem(ordersStorageKey);
+      const localOrders = savedOrders ? (JSON.parse(savedOrders) as OrderRecord[]) : [];
+      setWishlist(ids.filter((id) => products.some((product) => product.id === id)));
+      setOrders(localOrders);
+      setLoadedDataScope(accountDataScope);
+    } catch {
+      setWishlist([]);
+      setOrders([]);
+      setAuthError("Les favoris ou commandes enregistrés sur cet appareil sont illisibles.");
+      setLoadedDataScope(accountDataScope);
+    }
+  }, [accountDataScope, hydrated, ordersStorageKey, wishlistStorageKey]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -188,6 +225,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!hydrated) return;
+    window.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+  }, [accounts, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
     window.localStorage.setItem(
       CART_KEY,
       JSON.stringify(cart.map((line) => ({ productId: line.product.id, quantity: line.quantity })))
@@ -195,16 +237,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [cart, hydrated]);
 
   useEffect(() => {
-    if (!hydrated) return;
-    window.localStorage.setItem(WISH_KEY, JSON.stringify(wishlist));
-  }, [wishlist, hydrated]);
+    if (!hydrated || loadedDataScope !== accountDataScope) return;
+    window.localStorage.setItem(wishlistStorageKey, JSON.stringify(wishlist));
+  }, [accountDataScope, loadedDataScope, hydrated, wishlist, wishlistStorageKey]);
 
   useEffect(() => {
-    if (!hydrated) return;
-    window.localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-  }, [orders, hydrated]);
+    if (!hydrated || loadedDataScope !== accountDataScope) return;
+    window.localStorage.setItem(ordersStorageKey, JSON.stringify(orders));
+  }, [accountDataScope, loadedDataScope, hydrated, orders, ordersStorageKey]);
 
   const activeAccount = account?.signedIn ? account : null;
+  const scopedWishlist = loadedDataScope === accountDataScope ? wishlist : [];
+  const scopedOrders = loadedDataScope === accountDataScope ? orders : [];
 
   function signInOrRegister(data: {
     firstName: string;
@@ -212,64 +256,107 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     email: string;
     phone?: string;
     city?: string;
-    complexion?: string;
     skinType?: string;
     hairTexture?: string;
   }) {
-    const cleanEmail = data.email.trim();
-    const existingMatches = account && account.email.toLowerCase() === cleanEmail.toLowerCase();
-    if (existingMatches && account) {
-      setAccount({
-        ...account,
-        firstName: data.firstName.trim() || account.firstName,
-        lastName: data.lastName !== undefined ? data.lastName.trim() : account.lastName,
-        phone: data.phone !== undefined ? data.phone.trim() : account.phone,
-        city: data.city !== undefined ? data.city.trim() : account.city,
-        complexion: data.complexion !== undefined ? data.complexion : account.complexion,
-        skinType: data.skinType !== undefined ? data.skinType : account.skinType,
-        hairTexture: data.hairTexture !== undefined ? data.hairTexture : account.hairTexture,
+    const cleanEmail = data.email.trim().toLowerCase();
+    const existingProfile = accounts.find(
+      (profile) => profile.email.trim().toLowerCase() === cleanEmail
+    );
+    if (existingProfile) {
+      const updatedProfile = {
+        ...existingProfile,
+        firstName: data.firstName.trim() || existingProfile.firstName,
+        lastName: data.lastName !== undefined ? data.lastName.trim() : existingProfile.lastName,
+        phone: data.phone !== undefined ? data.phone.trim() : existingProfile.phone,
+        city: data.city !== undefined ? data.city.trim() : existingProfile.city,
+        skinType: data.skinType !== undefined ? data.skinType : existingProfile.skinType,
+        hairTexture: data.hairTexture !== undefined ? data.hairTexture : existingProfile.hairTexture,
         signedIn: true,
-      });
+      };
+      setAccount(updatedProfile);
+      setAccounts((current) => upsertLocalAccount(current, updatedProfile));
+      setAuthError("");
+      setEntryLoaderOpen(true);
       return;
     }
 
-    const nextAccount: UserAccount = {
+    const newAccount: UserAccount = {
       firstName: data.firstName.trim(),
       lastName: (data.lastName || "").trim(),
       email: cleanEmail,
       phone: (data.phone || "").trim(),
       city: (data.city || "Yaoundé").trim(),
       address: "",
-      complexion: data.complexion || "",
       skinType: data.skinType || "",
       hairTexture: data.hairTexture || "",
       notes: "",
       signedIn: true,
       createdAt: new Date().toISOString(),
     };
-    setAccount(nextAccount);
+    setAccount(newAccount);
+    setAccounts((current) => upsertLocalAccount(current, newAccount));
+    setAuthError("");
+    setEntryLoaderOpen(true);
   }
 
   function signInExisting(email: string): boolean {
-    if (!account) return false;
-    if (account.email.toLowerCase() === email.trim().toLowerCase()) {
-      setAccount({ ...account, signedIn: true });
-      return true;
-    }
-    return false;
+    const cleanEmail = email.trim().toLowerCase();
+    const existingProfile = accounts.find(
+      (profile) => profile.email.trim().toLowerCase() === cleanEmail
+    );
+    if (!existingProfile) return false;
+    const signedInProfile = { ...existingProfile, signedIn: true };
+    setAccount(signedInProfile);
+    setAccounts((current) => upsertLocalAccount(current, signedInProfile));
+    setAuthError("");
+    setEntryLoaderOpen(true);
+    return true;
   }
 
   function updateAccount(patch: Partial<UserAccount>) {
-    setAccount((current) => (current ? { ...current, ...patch } : null));
+    if (!account) return;
+    const updatedProfile = { ...account, ...patch };
+    setAccount(updatedProfile);
+    setAccounts((current) =>
+      upsertLocalAccount(
+        current.filter(
+          (profile) => profile.email.trim().toLowerCase() !== account.email.trim().toLowerCase()
+        ),
+        updatedProfile
+      )
+    );
   }
 
   function signOut() {
-    setAccount((current) => (current ? { ...current, signedIn: false } : null));
+    if (!account) return;
+    const signedOutProfile = { ...account, signedIn: false };
+    setAccount(signedOutProfile);
+    setAccounts((current) => upsertLocalAccount(current, signedOutProfile));
+    setEntryLoaderOpen(false);
   }
 
   function deleteAccount() {
+    if (account) {
+      const emailScope = account.email.trim().toLowerCase();
+      try {
+        window.localStorage.removeItem(`${WISH_KEY}:${emailScope}`);
+        window.localStorage.removeItem(`${ORDERS_KEY}:${emailScope}`);
+        window.localStorage.removeItem(`grei-routine-v1:${account.email.toLocaleLowerCase("fr-FR")}`);
+        window.localStorage.removeItem(ACCOUNT_KEY);
+      } catch {
+        setAuthError("Le profil n’a pas pu être entièrement supprimé de cet appareil.");
+        return;
+      }
+      setAccounts((current) =>
+        current.filter((profile) => profile.email.trim().toLowerCase() !== emailScope)
+      );
+    }
     setAccount(null);
+    setEntryLoaderOpen(false);
     setOrders([]);
+    setWishlist([]);
+    setAuthError("");
   }
 
   function addToCart(product: Product, qty = 1, openDrawer = true) {
@@ -309,8 +396,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     );
   }
 
-  const isWishlisted = (productId: number) => wishlist.includes(productId);
-  const savedProducts = useMemo(() => products.filter((p) => wishlist.includes(p.id)), [wishlist]);
+  const isWishlisted = (productId: number) => scopedWishlist.includes(productId);
+  const savedProducts = useMemo(() => products.filter((p) => scopedWishlist.includes(p.id)), [scopedWishlist]);
   const cartCount = useMemo(() => cart.reduce((sum, line) => sum + line.quantity, 0), [cart]);
   const cartTotal = useMemo(() => cart.reduce((sum, line) => sum + line.product.price * line.quantity, 0), [cart]);
 
@@ -333,8 +420,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       phone: details.phone.trim(),
       note: details.note?.trim(),
     };
-    setOrders((current) => [record, ...current]);
-
     const whatsappNumber = process.env.NEXT_PUBLIC_GREI_WHATSAPP_NUMBER?.replace(/\D/g, "") || "237687686682";
     const lines = cart.map(({ product, quantity }) => `- ${product.name} (x${quantity}) : ${formatPrice(product.price * quantity)}`);
     const messageParts = [
@@ -353,6 +438,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     ].filter(Boolean);
 
     window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(messageParts.join("\n"))}`, "_blank", "noopener,noreferrer");
+
+    setOrders((current) => [record, ...current]);
   }
 
   function reorderFromHistory(order: OrderRecord) {
@@ -412,8 +499,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     <StoreContext.Provider
       value={{
         hydrated,
+        authError,
         account,
         activeAccount,
+        entryLoaderOpen,
+        setEntryLoaderOpen,
         signInOrRegister,
         signInExisting,
         updateAccount,
@@ -426,11 +516,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         updateQuantity,
         removeFromCart,
         clearCart,
-        wishlist,
+        wishlist: scopedWishlist,
         savedProducts,
         toggleWishlist,
         isWishlisted,
-        orders,
+        orders: scopedOrders,
         submitWhatsAppOrder,
         reorderFromHistory,
         cartOpen,

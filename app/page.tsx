@@ -28,14 +28,14 @@ const categories = [
   },
   {
     title: "Sérums",
-    subtitle: "Des formules ciblées pour accompagner l’éclat naturel du teint.",
+    subtitle: "Des formules ciblées pour accompagner l’éclat naturel de la peau.",
     image:
       "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=1100&q=88",
     href: "/boutique?categorie=Sérums",
   },
   {
     title: "Protection",
-    subtitle: "Une protection solaire transparente pensée pour toutes les carnations.",
+    subtitle: "Une protection solaire transparente pour accompagner votre routine quotidienne.",
     image:
       "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=1100&q=88",
     href: "/boutique?categorie=Protection",
@@ -44,7 +44,7 @@ const categories = [
 
 const careUniverses = [
   {
-    title: "✨ Skincare",
+    title: "Skincare",
     categories: [
       { name: "Nettoyants visage", href: "/boutique?categorie=Nettoyants" },
       { name: "Sérums", href: "/boutique?categorie=Sérums" },
@@ -58,7 +58,7 @@ const careUniverses = [
     ],
   },
   {
-    title: "☀️ Protection solaire",
+    title: "Protection solaire",
     categories: [
       { name: "Crème solaire SPF 30/50", href: "/boutique?categorie=Protection" },
       { name: "Stick solaire" },
@@ -67,7 +67,7 @@ const careUniverses = [
     ],
   },
   {
-    title: "🛁 Body Care",
+    title: "Body Care",
     categories: [
       { name: "Gel douche" },
       { name: "Savon" },
@@ -79,7 +79,7 @@ const careUniverses = [
     ],
   },
   {
-    title: "🧴 Hair Care",
+    title: "Hair Care",
     categories: [
       { name: "Shampooing" },
       { name: "Après-shampooing" },
@@ -98,17 +98,17 @@ const careUniverses = [
 const heroSlides = [
   {
     image:
-      "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=2000&q=90",
-    title: "Prendre soin de sa peau avec justesse.",
-    lead: "Des essentiels pensés pour respecter les peaux sensibles, toutes les carnations et votre rythme quotidien.",
+      "https://plus.unsplash.com/premium_photo-1683147876693-ea495fbc6eea?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+    title: "Des soins qui respectent votre équilibre naturel.",
+    lead: "Des essentiels pensés pour respecter les peaux sensibles et votre rythme quotidien.",
     ctaLabel: "Découvrir la boutique",
     ctaHref: "/boutique",
   },
   {
     image:
-      "https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=2000&q=90",
+      "https://images.unsplash.com/photo-1648203276014-20f97ba1f817?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
     title: "Le geste juste, au rythme de votre peau.",
-    lead: "Distinguer votre carnation de vos sensations cutanées permet de composer une routine précisément adaptée.",
+    lead: "Découvrez les gestes adaptés à votre type de peau et à vos sensations au quotidien.",
     ctaLabel: "Explorer les soins visage",
     ctaHref: "/soins",
   },
@@ -326,13 +326,13 @@ export default function Home() {
         <section className="spectrum-band">
           <div className="section-container spectrum-split">
             <div className="spectrum-copy">
-              <h2>La carnation raconte votre histoire, vos besoins guident vos soins.</h2>
+              <h2>Chaque type de peau mérite une routine qui lui ressemble.</h2>
               <p>
-                Très claire, claire, medium, mate, foncée ou très foncée : chaque peau mérite la même attention, sans préjugé sur sa sensibilité ou sa brillance.
+                Peau sèche, grasse, mixte, normale ou sensible : apprenez à reconnaître ses besoins et choisissez des gestes doux, sans la décaper.
               </p>
               <div className="spectrum-links">
-                <Link href="/soins" className="btn-primary">
-                  Explorer les soins du visage
+                <Link href="/soins#guide-peau" className="btn-primary">
+                  Faire le quiz peau
                 </Link>
                 <Link href="/cheveux" className="btn-outline">
                   Découvrir les soins capillaires
@@ -343,15 +343,15 @@ export default function Home() {
             <div className="spectrum-photos">
               <div className="spectrum-photo-tall">
                 <img
-                  src="https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=900&q=88"
+                  src="https://images.pexels.com/photos/31914689/pexels-photo-31914689.jpeg"
                   alt="Soin du visage appliqué en douceur"
                   loading="lazy"
                 />
               </div>
               <div className="spectrum-photo-tall">
                 <img
-                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=88"
-                  alt="Portrait d’une femme à la peau claire"
+                  src="https://plus.unsplash.com/premium_photo-1683147876693-ea495fbc6eea?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+                  alt="Portrait d’une femme prenant soin de sa peau"
                   loading="lazy"
                 />
               </div>
@@ -363,7 +363,7 @@ export default function Home() {
           <div className="section-container routine-split">
             <div className="routine-media">
               <img
-                src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1400&q=88"
+                src="https://images.pexels.com/photos/31914689/pexels-photo-31914689.jpeg"
                 alt="Application douce d’un soin du visage"
                 loading="lazy"
               />
@@ -411,7 +411,7 @@ export default function Home() {
                     : `Nos soins de la gamme ${activeCategory.toLocaleLowerCase("fr-FR")}.`}
                 </h2>
                 <p className="section-lead">
-                  {visibleProducts.length} {visibleProducts.length > 1 ? "formules présentées" : "formule présentée"} en francs CFA.
+                  {visibleProducts.length} {visibleProducts.length > 1 ? "formules présentées" : "formule présentée"}.
                 </p>
               </div>
 
@@ -511,15 +511,15 @@ export default function Home() {
               <Link href="/journal#note-ecoute" className="journal-preview-item">
                 <div className="journal-preview-media">
                   <img
-                    src="https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=1200&q=88"
-                    alt="Distinguer carnation et type de peau"
+                    src="https://images.unsplash.com/photo-1765607476255-1299b03d3c4f?q=80&w=1364&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+                    alt="Repérer les différents types de peau"
                     loading="lazy"
                   />
                 </div>
-                <span className="journal-topic">Peau et carnation</span>
-                <h3>Distinguer la couleur de votre peau de ses besoins réels.</h3>
+                <span className="journal-topic">Types de peau</span>
+                <h3>Reconnaître les besoins d’une peau sèche, grasse ou mixte.</h3>
                 <p>
-                  Comprendre comment la sensibilité, l’hydratation et le sébum s’expriment sur chaque teint.
+                  Quelques repères pour mieux comprendre le sébum, les tiraillements et la sensibilité.
                 </p>
               </Link>
             </div>

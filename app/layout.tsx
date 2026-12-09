@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "GREI — Soins quotidiens pour toutes les peaux",
   description:
-    "Des soins quotidiens formulés pour respecter les peaux sensibles, toutes les carnations et toutes les textures de cheveux.",
+    "Des soins quotidiens formulés pour accompagner les différents types de peau et les textures de cheveux.",
 };
 
 export default function RootLayout({

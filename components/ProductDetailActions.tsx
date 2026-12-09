@@ -8,10 +8,20 @@ import { HeartIcon, MinusIcon, PlusIcon, WhatsAppIcon } from "@/components/Icons
 export default function ProductDetailActions({ product }: { product: Product }) {
   const { hydrated, addToCart, toggleWishlist, isWishlisted } = useStore();
   const [qty, setQty] = useState(1);
+  const [wishlistError, setWishlistError] = useState("");
 
   const saved = hydrated && isWishlisted(product.id);
   const whatsappNumber = process.env.NEXT_PUBLIC_GREI_WHATSAPP_NUMBER?.replace(/\D/g, "") || "237687686682";
   const message = `Bonjour GREI, je souhaite commander ou en savoir plus sur ${product.name} (quantité : ${qty}).`;
+
+  async function handleWishlistToggle() {
+    try {
+      await toggleWishlist(product.id);
+      setWishlistError("");
+    } catch (error) {
+      setWishlistError(error instanceof Error ? error.message : "Le favori n’a pas pu être enregistré.");
+    }
+  }
 
   return (
     <div className="detail-actions-block">
@@ -45,12 +55,13 @@ export default function ProductDetailActions({ product }: { product: Product }) 
         <button
           type="button"
           className={saved ? "detail-wish-btn active" : "detail-wish-btn"}
-          onClick={() => toggleWishlist(product.id)}
+          onClick={() => void handleWishlistToggle()}
           aria-label={saved ? "Retirer des favoris" : "Ajouter aux favoris"}
         >
           <HeartIcon size={20} filled={saved} />
         </button>
       </div>
+      {wishlistError && <p className="form-error" role="status">{wishlistError}</p>}
 
       <a
         className="btn-outline detail-whatsapp-link"

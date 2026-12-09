@@ -4,6 +4,7 @@ import { formatPrice, getProduct, products } from "@/lib/catalog";
 import ProductCard from "@/components/ProductCard";
 import Packshot from "@/components/Packshot";
 import ProductDetailActions from "@/components/ProductDetailActions";
+import ProductReviews from "@/components/ProductReviews";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { ChevronRightIcon } from "@/components/Icons";
 
@@ -47,19 +48,46 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             </div>
 
             <div className="product-detail-content">
+              <span className="detail-brand">{product.brand}</span>
               <h1>{product.name}</h1>
               <p className="detail-subtitle">{product.detail}</p>
               <strong className="detail-price">{formatPrice(product.price)}</strong>
-              <p className="detail-intro">{product.audience}</p>
+              <p className="detail-intro">{product.function} {product.audience}</p>
+
+              <dl className="product-detail-facts">
+                <div>
+                  <dt>Contenance</dt>
+                  <dd>{product.volume}</dd>
+                </div>
+                <div>
+                  <dt>Type de peau</dt>
+                  <dd>{product.skinTypes.length ? product.skinTypes.join(", ") : "Sans objet — soin capillaire"}</dd>
+                </div>
+                <div>
+                  <dt>Préoccupation</dt>
+                  <dd>{product.concerns.join(", ")}</dd>
+                </div>
+                <div>
+                  <dt>Disponibilité</dt>
+                  <dd>{product.availability === "À confirmer" ? "À confirmer avec GREI" : product.availability}</dd>
+                </div>
+              </dl>
 
               <ProductDetailActions product={product} />
 
               <div className="detail-accordions">
                 <details open>
-                  <summary>Pour qui ce soin est conçu</summary>
+                  <summary>À quoi sert ce produit ?</summary>
                   <div className="accordion-body">
+                    <p>{product.function}</p>
                     <p>{product.audience}</p>
-                    <p>{product.skinNotes}</p>
+                  </div>
+                </details>
+
+                <details>
+                  <summary>Actifs principaux</summary>
+                  <div className="accordion-body">
+                    <p>{product.activeIngredients.join(" ")}</p>
                   </div>
                 </details>
 
@@ -71,20 +99,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 </details>
 
                 <details>
-                  <summary>Effets attendus sur la peau ou les cheveux</summary>
+                  <summary>Comment l’intégrer à votre routine</summary>
                   <div className="accordion-body">
-                    <ul>
-                      {product.benefits.map((benefit) => (
-                        <li key={benefit}>{benefit}</li>
-                      ))}
-                    </ul>
+                    <p>{product.howTo}</p>
                   </div>
                 </details>
 
                 <details>
-                  <summary>Gestes d’application recommandés</summary>
+                  <summary>Précautions d’utilisation</summary>
                   <div className="accordion-body">
-                    <p>{product.howTo}</p>
+                    <p>{product.precautions}</p>
+                    <p>{product.skinNotes}</p>
                   </div>
                 </details>
               </div>
@@ -95,6 +120,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             </div>
           </div>
         </section>
+
+        <ProductReviews productId={product.id} />
 
         <section className="related-band">
           <div className="section-container">

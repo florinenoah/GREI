@@ -1,46 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { useStore } from "@/components/StoreProvider";
 import { ChevronRightIcon } from "@/components/Icons";
-
-export const skinTones = [
-  {
-    name: "Très claire",
-    tone: "#f4dfcf",
-    description: "Teint clair aux sous-tons rosés ou dorés.",
-    prompt: "Ma peau est très claire. Aidez-moi à choisir une routine adaptée à mes besoins.",
-  },
-  {
-    name: "Claire",
-    tone: "#ddb694",
-    description: "Teint lumineux, parfois sujet aux rougeurs.",
-    prompt: "Ma peau est claire. Aidez-moi à choisir une routine adaptée à mes besoins.",
-  },
-  {
-    name: "Medium",
-    tone: "#b97c57",
-    description: "Teint intermédiaire chaud ou neutre.",
-    prompt: "Ma peau est medium. Aidez-moi à choisir une routine adaptée à mes besoins.",
-  },
-  {
-    name: "Mate",
-    tone: "#875037",
-    description: "Teint hâlé ou doré, riche en nuances.",
-    prompt: "Ma peau est mate. Aidez-moi à choisir une routine adaptée à mes besoins.",
-  },
-  {
-    name: "Foncée",
-    tone: "#593323",
-    description: "Peau riche en mélanine aux nuances profondes.",
-    prompt: "Ma peau est foncée. Aidez-moi à choisir une routine adaptée à mes besoins.",
-  },
-  {
-    name: "Très foncée",
-    tone: "#2f1b16",
-    description: "Peau ébène intense, lumineuse et expressive.",
-    prompt: "Ma peau est très foncée. Aidez-moi à choisir une routine adaptée à mes besoins.",
-  },
-];
 
 export const skinTypes = [
   {
@@ -72,92 +34,82 @@ export const skinTypes = [
 
 export default function SkinGuideSection() {
   const { activeAccount, updateAccount, startSkinGuide } = useStore();
+  const [selectedType, setSelectedType] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const selectedSkinType = skinTypes.find(
+    (type) => type.short === (selectedType || activeAccount?.skinType)
+  );
 
-  function selectTone(toneName: string, prompt: string) {
+  async function selectSkinType(typeShort: string) {
+    setSelectedType(typeShort);
     if (activeAccount) {
-      updateAccount({ complexion: toneName });
+      try {
+        await updateAccount({ skinType: typeShort });
+        setSaveError("");
+      } catch (error) {
+        setSaveError(error instanceof Error ? error.message : "Le type de peau n’a pas pu être enregistré.");
+      }
     }
-    startSkinGuide(prompt);
-  }
-
-  function selectSkinType(typeShort: string, fullLabel: string) {
-    if (activeAccount) {
-      updateAccount({ skinType: typeShort });
-    }
-    startSkinGuide(`J’ai une ${fullLabel.toLocaleLowerCase("fr-FR")}. Aidez-moi à composer une routine adaptée.`);
   }
 
   return (
-    <div id="guide-peau">
-      <section className="guide-band-dark" id="teintes" aria-labelledby="complexion-heading">
-        <div className="section-container guide-split">
-          <div className="guide-intro-dark">
-            <h2 id="complexion-heading">Chaque carnation trouve sa juste attention.</h2>
-            <p>
-              La carnation aide à évoquer votre teint avec précision, mais elle ne détermine jamais les besoins profonds de votre peau. Sélectionnez votre teinte pour recevoir un accompagnement dédié.
-            </p>
+    <section className="guide-band-sage" id="guide-peau" aria-labelledby="skin-type-heading">
+      <div className="section-container">
+        <div className="guide-head-row">
+          <div>
+            <span className="section-eyebrow">Quiz peau</span>
+            <h2 id="skin-type-heading">Comment se comporte votre peau au quotidien ?</h2>
           </div>
+          <p>
+            Choisissez la description qui vous ressemble le plus pour découvrir votre type de peau et recevoir des conseils adaptés.
+          </p>
+        </div>
 
-          <div className="tone-grid" role="list" aria-label="Sélectionner votre carnation">
-            {skinTones.map((item) => {
-              const selected = activeAccount?.complexion === item.name;
-              return (
-                <button
-                  type="button"
-                  key={item.name}
-                  className={selected ? "tone-row active" : "tone-row"}
-                  onClick={() => selectTone(item.name, item.prompt)}
-                >
-                  <span
-                    className="tone-swatch"
-                    style={{ backgroundColor: item.tone }}
-                    aria-hidden="true"
-                  />
-                  <span className="tone-copy">
-                    <strong>{item.name}</strong>
-                    <span>{item.description}</span>
-                  </span>
+        <div className="skin-type-table" role="group" aria-label="Choisir le comportement de sa peau">
+          {skinTypes.map((item) => {
+            const selected = (selectedType || activeAccount?.skinType) === item.short;
+            return (
+              <button
+                type="button"
+                key={item.name}
+                className={selected ? "skin-type-row active" : "skin-type-row"}
+                aria-pressed={selected}
+                onClick={() => selectSkinType(item.short)}
+              >
+                <div className="skin-type-text">
+                  <h3>{item.name}</h3>
+                  <p>{item.description}</p>
+                  {saveError && <p className="form-error" role="alert">{saveError}</p>}
+                </div>
+                <span className="skin-type-action">
+                  <span>{selected ? "Sélectionné" : "Choisir"}</span>
                   <ChevronRightIcon size={18} />
-                </button>
-              );
-            })}
-          </div>
+                </span>
+              </button>
+            );
+          })}
         </div>
-      </section>
 
-      <section className="guide-band-sage" id="types-de-peau" aria-labelledby="skin-type-heading">
-        <div className="section-container">
-          <div className="guide-head-row">
-            <h2>Écouter ce que votre peau ressent chaque jour.</h2>
-            <p>
-              Normale, sèche, grasse, mixte ou sensible : la sensibilité peut également accompagner chacun de ces profils. Cliquez sur votre ressenti pour obtenir des repères adaptés.
-            </p>
+        {selectedSkinType && (
+          <div className="skin-quiz-result" role="status">
+            <div>
+              <strong>Votre profil : {selectedSkinType.name.toLocaleLowerCase("fr-FR")}</strong>
+              <p>{selectedSkinType.description} La sensibilité peut aussi accompagner un autre type de peau.</p>
+            </div>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() =>
+                startSkinGuide(
+                  `J’ai une peau ${selectedSkinType.short.toLocaleLowerCase("fr-FR")}. Aidez-moi à choisir une routine adaptée et douce.`
+                )
+              }
+            >
+              Voir ma routine adaptée
+            </button>
           </div>
-
-          <div className="skin-type-table">
-            {skinTypes.map((item) => {
-              const selected = activeAccount?.skinType === item.short;
-              return (
-                <button
-                  type="button"
-                  key={item.name}
-                  className={selected ? "skin-type-row active" : "skin-type-row"}
-                  onClick={() => selectSkinType(item.short, item.name)}
-                >
-                  <div className="skin-type-text">
-                    <h3>{item.name}</h3>
-                    <p>{item.description}</p>
-                  </div>
-                  <span className="skin-type-action">
-                    <span>Demander conseil</span>
-                    <ChevronRightIcon size={18} />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-    </div>
+        )}
+      </div>
+    </section>
   );
 }

@@ -3,7 +3,7 @@ import CollectionPage from "@/components/CollectionPage";
 import InformationPage from "@/components/InformationPage";
 
 const sections = ["boutique", "soins", "cheveux"] as const;
-const informationPages = ["journal", "histoire", "livraison", "faq"] as const;
+const informationPages = ["journal", "histoire", "livraison", "faq", "dermatologie", "premium"] as const;
 
 export function generateStaticParams() {
   return [...sections, ...informationPages].map((section) => ({ section }));

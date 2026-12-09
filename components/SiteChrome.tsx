@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { formatPrice, products } from "@/lib/catalog";
 import { useStore } from "@/components/StoreProvider";
+import EntryLoader from "@/components/EntryLoader";
 import Packshot from "@/components/Packshot";
 import BrandLogo from "@/components/BrandLogo";
 import {
@@ -35,6 +36,7 @@ const navLinks = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const {
     hydrated,
     activeAccount,
@@ -119,7 +121,13 @@ export function SiteHeader() {
             type="button"
             className={activeAccount ? "header-icon-btn account-active" : "header-icon-btn"}
             aria-label={activeAccount ? `Compte de ${activeAccount.firstName}` : "Mon compte GREI"}
-            onClick={() => setAccountModalOpen(true)}
+            onClick={() => {
+              if (activeAccount) {
+                router.push("/compte");
+              } else {
+                setAccountModalOpen(true);
+              }
+            }}
           >
             {hydrated && activeAccount ? (
               <span className="account-initials">{initials}</span>
@@ -165,7 +173,7 @@ export function SiteFooter() {
             <BrandLogo className="footer-brand-logo" />
           </Link>
           <p>
-            Des soins formulés pour respecter la diversité des carnations, des peaux sensibles et des textures capillaires.
+            Des soins formulés pour accompagner les différents types de peau et les textures capillaires.
           </p>
         </div>
         <a className="footer-top-link" href="#top">
@@ -186,7 +194,9 @@ export function SiteFooter() {
         <div className="footer-col">
           <h4>Accompagnement</h4>
           <Link href="/compte">Mon espace compte</Link>
-          <Link href="/soins#guide-peau">Guide peau et teintes</Link>
+          <Link href="/soins#guide-peau">Quiz pour identifier son type de peau</Link>
+          <Link href="/dermatologie">Accompagnement dermatologique</Link>
+          <Link href="/premium">Grei Premium</Link>
           <button type="button" onClick={() => setAssistantOpen(true)}>
             Ouvrir l’assistant GREI
           </button>
@@ -235,6 +245,8 @@ export function GlobalOverlays() {
   const {
     account,
     activeAccount,
+    entryLoaderOpen,
+    setEntryLoaderOpen,
     signInOrRegister,
     signInExisting,
     signOut,
@@ -267,9 +279,11 @@ export function GlobalOverlays() {
   const [orderPhone, setOrderPhone] = useState("");
   const [orderNote, setOrderNote] = useState("");
   const [orderError, setOrderError] = useState("");
+  const [wishlistFeedback, setWishlistFeedback] = useState("");
 
   const [searchQuery, setSearchQuery] = useState("");
   const [chatInput, setChatInput] = useState("");
+  const closeEntryLoader = useCallback(() => setEntryLoaderOpen(false), [setEntryLoaderOpen]);
 
   const [authTab, setAuthTab] = useState<"register" | "login">("register");
   const [loginEmail, setLoginEmail] = useState("");
@@ -308,6 +322,15 @@ export function GlobalOverlays() {
     });
   }
 
+  async function handleRemoveFavorite(productId: number) {
+    try {
+      await toggleWishlist(productId);
+      setWishlistFeedback("");
+    } catch (error) {
+      setWishlistFeedback(error instanceof Error ? error.message : "Le favori n’a pas pu être retiré.");
+    }
+  }
+
   function handleRegisterSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -319,17 +342,22 @@ export function GlobalOverlays() {
       city: String(form.get("city") || "Yaoundé"),
     });
     setAccountModalOpen(false);
+    router.push("/compte");
   }
 
   function handleLoginSubmit(event: FormEvent) {
     event.preventDefault();
-    const ok = signInExisting(loginEmail);
-    if (ok) {
+    if (signInExisting(loginEmail)) {
       setLoginFeedback("");
       setAccountModalOpen(false);
+      router.push("/compte");
     } else {
-      setLoginFeedback("Aucun profil trouvé avec cette adresse sur cet appareil. Créez votre espace en quelques secondes.");
+      setLoginFeedback("Aucun profil trouvé avec cette adresse sur cet appareil. Créez votre espace.");
     }
+  }
+
+  function handleSignOut() {
+    signOut();
   }
 
   async function handleChatSubmit(event: FormEvent) {
@@ -342,6 +370,7 @@ export function GlobalOverlays() {
 
   return (
     <>
+      {entryLoaderOpen && <EntryLoader onComplete={closeEntryLoader} />}
       <div className="floating-dock">
         <button
           type="button"
@@ -401,8 +430,8 @@ export function GlobalOverlays() {
             </div>
 
             <div className="assistant-prompts">
-              <button type="button" onClick={() => void sendMessage("Ma peau est foncée et mixte. Comment commencer une routine ?")}>
-                Carnation et type de peau
+              <button type="button" onClick={() => void sendMessage("J’ai la peau mixte. Comment commencer une routine ?")}>
+                Peau mixte
               </button>
               <button type="button" onClick={() => void sendMessage("J’ai la peau sensible. Quels gestes doux adopter ?")}>
                 Peau sensible
@@ -565,7 +594,7 @@ export function GlobalOverlays() {
                     Commander sur WhatsApp
                   </button>
                   <p className="drawer-footnote">
-                    La commande est enregistrée dans votre espace compte et confirmée avec notre équipe.
+                    Votre demande est enregistrée dans l’historique de cet appareil. La commande reste à confirmer avec notre équipe.
                   </p>
                 </form>
               )}
@@ -605,6 +634,7 @@ export function GlobalOverlays() {
               </div>
 
               <div className="drawer-body">
+                {wishlistFeedback && <p className="form-error" role="status">{wishlistFeedback}</p>}
                 {savedProducts.length === 0 ? (
                   <div className="drawer-empty">
                     <p>Enregistrez vos soins préférés pour les retrouver facilement ici et dans votre compte.</p>
@@ -637,7 +667,7 @@ export function GlobalOverlays() {
                       <button
                         type="button"
                         className="drawer-remove-btn"
-                        onClick={() => toggleWishlist(product.id)}
+                        onClick={() => void handleRemoveFavorite(product.id)}
                         aria-label={`Retirer ${product.name} des favoris`}
                       >
                         <CloseIcon size={16} />
@@ -743,10 +773,6 @@ export function GlobalOverlays() {
 
                   <div className="account-summary-rows">
                     <div>
-                      <span>Carnation</span>
-                      <strong>{activeAccount.complexion || "Non renseignée"}</strong>
-                    </div>
-                    <div>
                       <span>Type de peau</span>
                       <strong>{activeAccount.skinType || "Non renseigné"}</strong>
                     </div>
@@ -770,9 +796,7 @@ export function GlobalOverlays() {
                     <button
                       type="button"
                       className="btn-outline full-width"
-                      onClick={() => {
-                        signOut();
-                      }}
+                      onClick={() => void handleSignOut()}
                     >
                       <LogOutIcon size={18} />
                       <span>Se déconnecter</span>
@@ -783,21 +807,27 @@ export function GlobalOverlays() {
                 <div className="account-auth-box">
                   <h3 id="modal-account-title">Votre espace GREI</h3>
                   <p className="account-auth-desc">
-                    Enregistrez votre profil de peau, vos favoris et retrouvez l’historique de vos commandes préparées.
+                    Enregistrez votre profil dans ce navigateur pour retrouver vos préférences.
                   </p>
 
                   <div className="auth-tabs">
                     <button
                       type="button"
                       className={authTab === "register" ? "auth-tab active" : "auth-tab"}
-                      onClick={() => setAuthTab("register")}
+                      onClick={() => {
+                        setAuthTab("register");
+                        setLoginFeedback("");
+                      }}
                     >
                       Créer un compte
                     </button>
                     <button
                       type="button"
                       className={authTab === "login" ? "auth-tab active" : "auth-tab"}
-                      onClick={() => setAuthTab("login")}
+                      onClick={() => {
+                        setAuthTab("login");
+                        setLoginFeedback("");
+                      }}
                     >
                       Se connecter
                     </button>
@@ -817,7 +847,7 @@ export function GlobalOverlays() {
                       </div>
                       <label>
                         <span>Adresse email</span>
-                        <input name="email" type="email" required autoComplete="email" placeholder="vous@exemple.com" />
+                        <input name="email" type="email" required autoComplete="email" defaultValue={loginEmail} placeholder="vous@exemple.com" />
                       </label>
                       <div className="auth-row">
                         <label>
@@ -830,11 +860,11 @@ export function GlobalOverlays() {
                         </label>
                       </div>
                       <button type="submit" className="btn-primary full-width">
-                        Créer mon espace compte
+                        Créer mon espace sur cet appareil
                       </button>
                       <p className="auth-footnote">
                         <CheckIcon size={15} />
-                        <span>Profil enregistré sur votre appareil sans collecte bancaire.</span>
+                        <span>Profil conservé dans ce navigateur. Aucune donnée bancaire n’est demandée.</span>
                       </p>
                     </form>
                   ) : (
@@ -845,13 +875,33 @@ export function GlobalOverlays() {
                           type="email"
                           required
                           value={loginEmail}
-                          onChange={(e) => setLoginEmail(e.target.value)}
+                          onChange={(e) => {
+                            setLoginEmail(e.target.value);
+                            setLoginFeedback("");
+                          }}
                           placeholder={account?.email || "vous@exemple.com"}
                         />
                       </label>
-                      {loginFeedback && <p className="form-error">{loginFeedback}</p>}
+                      {loginFeedback && (
+                        <div className="form-error" role="alert">
+                          <p>{loginFeedback}</p>
+                          <p>
+                            Cet espace est enregistré dans ce navigateur uniquement; l’adresse email ne permet pas de récupérer un profil absent.
+                          </p>
+                          <button
+                            type="button"
+                            className="text-action-btn"
+                            onClick={() => {
+                              setAuthTab("register");
+                              setLoginFeedback("");
+                            }}
+                          >
+                            Créer un profil avec cette adresse
+                          </button>
+                        </div>
+                      )}
                       <button type="submit" className="btn-primary full-width">
-                        Accéder à mon espace
+                        Reprendre mon espace
                       </button>
                       <button
                         type="button"

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import BrandLogo from "@/components/BrandLogo";
+import Link from "next/link";
+import { useStore } from "@/components/StoreProvider";
 
 const rewards = [
   { label: "-5 %", wheelLabel: "-5 %", description: "sur une prochaine commande" },
@@ -18,6 +20,7 @@ function wheelAngle(index: number) {
 }
 
 export default function BeautyWheel() {
+  const { activeAccount, hydrated } = useStore();
   const [ready, setReady] = useState(false);
   const [rotating, setRotating] = useState(false);
   const [rotation, setRotation] = useState(0);
@@ -26,6 +29,7 @@ export default function BeautyWheel() {
   const spinTimeout = useRef<number | null>(null);
 
   useEffect(() => {
+    if (!hydrated || !activeAccount) return;
     try {
       const savedSpin = window.localStorage.getItem(storageKey);
       if (savedSpin) {
@@ -54,7 +58,28 @@ export default function BeautyWheel() {
         window.clearTimeout(spinTimeout.current);
       }
     };
-  }, []);
+  }, [activeAccount, hydrated]);
+
+  if (!hydrated) return null;
+
+  if (hydrated && !activeAccount) {
+    return (
+      <section className="beauty-wheel-section" aria-labelledby="beauty-wheel-heading">
+        <div className="section-container beauty-wheel-layout">
+          <div className="beauty-wheel-copy">
+            <span className="section-eyebrow">Le petit jeu GREI</span>
+            <h2 id="beauty-wheel-heading">Wheel of Beauty</h2>
+            <p>
+              La roue est réservée aux membres inscrits. Créez votre espace GREI ou connectez-vous pour tenter votre chance.
+            </p>
+            <Link href="/compte" className="btn-primary">
+              Créer mon compte ou me connecter
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   function spinWheel() {
     if (!ready || rotating || wonPrize !== null || storageError) return;
